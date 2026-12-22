@@ -25,7 +25,7 @@ class stocks_query
 
     private function salepurchase($ticker, $port_id, $action)
     {
-        return $this->myDb->CommandQuery("SELECT  Purc_sold_id,action_date, num_shares, price_per_share, Initial_fee, Total_add_fees, ACTIVE, shares_left
+        return $this->myDb->CommandQuery("SELECT  Purc_sold_id,action_date, num_shares, price_per_share, Initial_fee, Total_add_fees, ACTIVE, shares_left, case when split_his IS NOT NULL then 'Split' END sp, split_his
                 FROM stock_purc_sold 
                 WHERE  act_id in( " . $action . " ) AND stock_id = (SELECT stock_id FROM stock_desc WHERE ticker = '" . $ticker . "') AND port_id = " . $port_id . " AND ACTIVE = 1
                 ORDER BY action_date");
@@ -68,5 +68,9 @@ class stocks_query
 	
 	public function Sale_record($stock_purc_id, $stock_sale_id, $shares){
 		$this->myDb->CommandQuery("insert into stock_sale_record(stock_purc_sold_buy_id, stock_purc_sold_sell_id, shares) values(". $stock_purc_id .", ". $stock_sale_id .", ". $shares .")",0);
+	}
+
+	public getSplitHistory($split_his){
+		return $this->myDb->CommandQuery("SELECT action_date, multiplier_stock, multiplier_price FROM stock_split where ACTIVE = 1 AND split_his = ". $split_his .")");
 	}
 }
