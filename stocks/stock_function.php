@@ -9,14 +9,17 @@ class stock_function{
 
     public function fifoSale($myQuery, $stockId, $portId){
 
-        $purchases = $myQuery->getBuys($stockId,$portId);
+        
         $sold = $myQuery->getSells($stockId,$portId);
         // If no sales are present (active) then return.
         If($sold == -1){
             echo 'Nothing New';
             return false;
         }
-
+		//Get Purchases and see if there was split and adjust shares
+		$purchases = $myQuery->getBuys($stockId,$portId);
+		$purchases = $this->findSplit($purchases);
+		
         $purch_id = array();
         $sold_id = array();
         $shareleftid = $current_purchase = $sharescurpurch = $sharesLeft = 0;
@@ -106,6 +109,42 @@ class stock_function{
 			$soldshares = $value - $sharesLeft;
 		}
 		$myQuery->Sale_record($purc_id, $sale_id, $soldshares);
+	}
+
+	
+	public function findSplit($purchases){		
+		$splitCount = 0;
+		for($i=0; $i< count($purchases); $i++ ){
+			if(array_search('split', $purchases[$i])!==true ){
+				$split = $this->myQuery->getSplitHistory($purchases[$i]['split_his']);
+				$splitCount++;
+				$purchases = updateForSplit($split, $purchases, $splitCount);
+			}
+		}
+		return $purchases;
+	}
+	
+	private function updateForSplit($split, $purchases, $splitCount){
+		$splitCnt=0;
+		for($i=0; $i<count($purchases); $i++){
+			if($purchases[$1]['sp'] != 'split' && $splitCnt<$splitCount ){
+				// shares left was already calculated.
+				if(($purchases[$1]['shares_left'] == ''){
+					$purchases[$1]['num_shares'] = $purchases[$1]['num_shares']*$split[$splitCnt]['multiplier_stock'];
+				}
+				//Shares_left is null or blank.
+				else{
+					if($purchases[$1]['split_use'] == '' || $purchases[$1]['split_use'] < $split[$splitCnt]['action_date'] ){
+						$purchases[$1]['shares_left'] = $purchases[$1]['shares_left']*$split[$splitCnt]['multiplier_stock'];
+					}
+				}
+				$purchases[$1]['price_per_share'] = $purchases[$1]['price_per_share']*$split[$splitCnt]['multiplier_price'];
+			}
+			elseif($splitCnt!=$splitCount){
+				$splitCnt++;
+			}
+		}
+		return $purchases;
 	}
 
 }// class
