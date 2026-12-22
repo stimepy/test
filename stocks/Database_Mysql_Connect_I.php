@@ -213,12 +213,15 @@ class Mysql_Connect_I
      * DOES NOT PROVIDE A ROW COUNT ONLY AN ARRAY!
      * TODO: better error handling
      */
-    public function CommandQuery($query){
+    public function CommandQuery($query, $return = 1){
 
         $this->mySQLresults=$this->mySQLConnection->query($query);
-        $this->SetRowCount($this->mySQLConnection->affected_rows);
+        if($return == 1) {
+            $this->SetRowCount($this->mySQLConnection->affected_rows);
 
-        return $this->FetchQueryResult();
+            return $this->FetchQueryResult();
+        }
+        return 0;
     }
 
     /**

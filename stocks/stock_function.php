@@ -42,7 +42,7 @@ class stock_function{
                 $tot = round($saleShares,6) - round($value,6);
 				
 				// Create sales record for profit/loss calculations.
-				CreateSaleRecord($purchases[$i]['Purc_sold_id'], $sale['Purc_sold_id'], $value, $tot);
+				$this->CreateSaleRecord($myQuery, $purchases[$i]['Purc_sold_id'], $sale['Purc_sold_id'], $saleShares, $tot);
 				
 				// echo $tot ."=". (double)$saleShares ."-". (double)$value ." : ";
                 // shares are still there from sale, the purchase left overs are 0, need new purchase.
@@ -59,8 +59,7 @@ class stock_function{
                     $purchases[$i]['sharesleft'] = $sharesLeft = $purchases[$i]['num_shares'] - ($purchases[$i]['num_shares'] + $tot);
                     $current_purchase = $i;
                     $sharescurpurch = 0;
-					CreateSaleRecord($purchases[$i]['Purc_sold_id'], $sale['Purc_sold_id'], $value);
-                //    echo " left2: ".$sharesLeft." : ID: ".$purchases[$i]['Purc_sold_id'] ."+". $sale['Purc_sold_id'];
+					//    echo " left2: ".$sharesLeft." : ID: ".$purchases[$i]['Purc_sold_id'] ."+". $sale['Purc_sold_id'];
                     break; // Go to next sale stay on current purchase
                 } //It ALL zeroed out
                 else {
@@ -96,16 +95,17 @@ class stock_function{
         return true;
     } //fifoSale
 
-	private function CreateSaleRecord($purc_id, $sale_id, $value, $sharesLeft){
+	private function CreateSaleRecord($myQuery, $purc_id, $sale_id, $value, $sharesLeft){
 		// Shares are negative or 0
-		if($sharesLeft=<0){  
+        $soldshares = 0;
+		if($sharesLeft<=0){
 			$soldshares = $value;
 		}
 		/** Shares are positive so only a portion of the shares are gone. **/
-		else($sharesLeft>0){
+		else{
 			$soldshares = $value - $sharesLeft;
 		}
-		$myQuery->Sale_record($purch_id, $sold_id, $soldshares);
+		$myQuery->Sale_record($purc_id, $sale_id, $soldshares);
 	}
 
 }// class

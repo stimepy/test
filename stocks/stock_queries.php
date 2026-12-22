@@ -15,7 +15,7 @@ class stocks_query
 
     public function getBuys($ticker, $port_id)
     {
-        return $this->salepurchase($ticker, $port_id, $buy = '1, 10, 21, 37'); // These represent 1:buy,10:stock split,21:transfer in, 37: spin off
+        return $this->salepurchase($ticker, $port_id, $buy = '1, 10, 21, 37,30'); // These represent 1:buy,10:stock split,21:transfer in, 37: spin off
     }
 
     public function getSells($ticker, $port_id)
@@ -66,7 +66,7 @@ class stocks_query
 	order by dateot, trans_id");
     }
 	
-	public function Sale_record(stock_purc_id, stock_sale_id, shares){
-		$this->myDb->CommandQuery("insert into stock_sale_record(". pstock_purc_id .", ". stock_sale_id .", ". shares .")");
+	public function Sale_record($stock_purc_id, $stock_sale_id, $shares){
+		$this->myDb->CommandQuery("insert into stock_sale_record(stock_purc_sold_buy_id, stock_purc_sold_sell_id, shares) values(". $stock_purc_id .", ". $stock_sale_id .", ". $shares .")",0);
 	}
 }
